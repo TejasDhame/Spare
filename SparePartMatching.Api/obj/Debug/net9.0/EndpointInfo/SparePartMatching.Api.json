@@ -1,0 +1,517 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "Spare Part Matching API",
+    "description": "Exact + comprehensive spare part matching (≥75% confidence threshold)",
+    "version": "v1"
+  },
+  "paths": {
+    "/api/Embeddings/status": {
+      "get": {
+        "tags": [
+          "Embeddings"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Embeddings/build": {
+      "post": {
+        "tags": [
+          "Embeddings"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuildEmbeddingsRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuildEmbeddingsRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuildEmbeddingsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Embeddings/search/inventory": {
+      "post": {
+        "tags": [
+          "Embeddings"
+        ],
+        "parameters": [
+          {
+            "name": "topK",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Embeddings/search/model": {
+      "post": {
+        "tags": [
+          "Embeddings"
+        ],
+        "parameters": [
+          {
+            "name": "topK",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Matching/single": {
+      "post": {
+        "tags": [
+          "Matching"
+        ],
+        "parameters": [
+          {
+            "name": "excelFilePath",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MatchSpareRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MatchSpareRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/MatchSpareRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpareMatchResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpareMatchResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpareMatchResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Matching/batch": {
+      "post": {
+        "tags": [
+          "Matching"
+        ],
+        "parameters": [
+          {
+            "name": "excelFilePath",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MatchBatchRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MatchBatchRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/MatchBatchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Matching/run": {
+      "post": {
+        "tags": [
+          "Matching"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunMatchingRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunMatchingRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunMatchingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Matching/settings": {
+      "get": {
+        "tags": [
+          "Matching"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchingSettings"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchingSettings"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchingSettings"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "tags": [
+          "SparePartMatching.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BuildEmbeddingsRequest": {
+        "type": "object",
+        "properties": {
+          "excelFilePath": {
+            "type": "string",
+            "nullable": true
+          },
+          "forceRebuild": {
+            "type": "boolean"
+          },
+          "modelOnly": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "MatchBatchRequest": {
+        "type": "object",
+        "properties": {
+          "spares": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MatchSpareRequest"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "MatchSpareRequest": {
+        "type": "object",
+        "properties": {
+          "spareArticle": {
+            "type": "string",
+            "nullable": true
+          },
+          "sparePartName": {
+            "type": "string",
+            "nullable": true
+          },
+          "sparePartDetails": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "MatchingSettings": {
+        "type": "object",
+        "properties": {
+          "indexFolder": {
+            "type": "string",
+            "nullable": true
+          },
+          "excelFilePath": {
+            "type": "string",
+            "nullable": true
+          },
+          "inventorySheetName": {
+            "type": "string",
+            "nullable": true
+          },
+          "vendorPartsSheetName": {
+            "type": "string",
+            "nullable": true
+          },
+          "embeddingModelPath": {
+            "type": "string",
+            "nullable": true
+          },
+          "embeddingModelName": {
+            "type": "string",
+            "nullable": true
+          },
+          "embeddingDimension": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "topK": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "exactNameMatchThreshold": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "highConfidenceThreshold": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "confidenceThreshold": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "embeddingBatchSize": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RunMatchingRequest": {
+        "type": "object",
+        "properties": {
+          "excelFilePath": {
+            "type": "string",
+            "nullable": true
+          },
+          "rebuildEmbeddings": {
+            "type": "boolean"
+          },
+          "rebuildModelEmbeddings": {
+            "type": "boolean"
+          },
+          "saveResultsToExcel": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SpareMatchResult": {
+        "type": "object",
+        "properties": {
+          "spareArticle": {
+            "type": "string",
+            "nullable": true
+          },
+          "sparePartName": {
+            "type": "string",
+            "nullable": true
+          },
+          "sparePartDetails": {
+            "type": "string",
+            "nullable": true
+          },
+          "itemNbr": {
+            "type": "string",
+            "nullable": true
+          },
+          "itemLongDesc": {
+            "type": "string",
+            "nullable": true
+          },
+          "mfgName": {
+            "type": "string",
+            "nullable": true
+          },
+          "modelName": {
+            "type": "string",
+            "nullable": true
+          },
+          "numberMatchScore": {
+            "type": "number",
+            "format": "double"
+          },
+          "matchType": {
+            "type": "string",
+            "nullable": true
+          },
+          "nameScore": {
+            "type": "number",
+            "format": "double"
+          },
+          "descScore": {
+            "type": "number",
+            "format": "double"
+          },
+          "tokenCoverage": {
+            "type": "number",
+            "format": "double"
+          },
+          "dimensionScore": {
+            "type": "number",
+            "format": "double"
+          },
+          "specScore": {
+            "type": "number",
+            "format": "double"
+          },
+          "codeScore": {
+            "type": "number",
+            "format": "double"
+          },
+          "finalScore": {
+            "type": "number",
+            "format": "double"
+          },
+          "matchConfidence": {
+            "type": "string",
+            "nullable": true
+          },
+          "matchStatus": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Embeddings"
+    },
+    {
+      "name": "Matching"
+    },
+    {
+      "name": "SparePartMatching.Api"
+    }
+  ]
+}

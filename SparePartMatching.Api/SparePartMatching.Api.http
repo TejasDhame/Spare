@@ -1,0 +1,33 @@
+@SparePartMatching.Api_HostAddress = https://localhost:7001
+
+### Get matching settings
+GET {{SparePartMatching.Api_HostAddress}}/api/matching/settings
+
+### Match single spare part
+POST {{SparePartMatching.Api_HostAddress}}/api/matching/single
+Content-Type: application/json
+
+{
+  "spareArticle": "ABC-12345",
+  "sparePartName": "Ball Bearing",
+  "sparePartDetails": "25mm dia deep groove"
+}
+
+### Run full matching
+POST {{SparePartMatching.Api_HostAddress}}/api/matching/run
+Content-Type: application/json
+
+{
+  "saveResultsToExcel": true
+}
+
+### Embedding status
+GET {{SparePartMatching.Api_HostAddress}}/api/embeddings/status
+
+### Build embeddings
+POST {{SparePartMatching.Api_HostAddress}}/api/embeddings/build
+Content-Type: application/json
+
+{
+  "forceRebuild": false
+}
