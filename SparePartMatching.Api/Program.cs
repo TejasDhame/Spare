@@ -1,17 +1,20 @@
-using SparePartMatching.Api.Configuration;
+using Microsoft.Extensions.Options;
 using SparePartMatching.Api.Services;
+using SparePartMatching.Application;
+using SparePartMatching.Core.Configuration;
+using SparePartMatching.Core.Interfaces;
+using SparePartMatching.Core.Models;
+using SparePartMatching.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.Configure<MatchingSettings>(
     builder.Configuration.GetSection(MatchingSettings.SectionName));
 
-builder.Services.AddSingleton<TextProcessingService>();
-builder.Services.AddSingleton<ScoringService>();
-builder.Services.AddSingleton<MatchingService>();
-builder.Services.AddSingleton<ExcelDataService>();
-builder.Services.AddSingleton<EmbeddingService>();
-builder.Services.AddSingleton<EmbeddingIndexService>();
+builder.Services.AddApplication();
+builder.Services.AddInfrastructure();
+builder.Services.AddSingleton<MatchingJobState>();
+builder.Services.AddScoped<IExactSpareJsonMatchingService, ExactSpareJsonMatchingService>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -21,7 +24,7 @@ builder.Services.AddSwaggerGen(options =>
     {
         Title = "Spare Part Matching API",
         Version = "v1",
-        Description = "Exact + comprehensive spare part matching (≥75% confidence threshold)"
+        Description = "Exact + comprehensive spare part matching with Lilly Excel format support"
     });
 });
 
@@ -42,7 +45,25 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapControllers();
-
 app.MapGet("/", () => Results.Redirect("/swagger"));
+
+var settings = app.Services.GetRequiredService<IOptions<MatchingSettings>>().Value;
+var logger = app.Services.GetRequiredService<ILogger<Program>>();
+var embeddingService = app.Services.GetRequiredService<IEmbeddingService>();
+var embeddingIndexService = app.Services.GetRequiredService<IEmbeddingIndexService>();
+var jobState = app.Services.GetRequiredService<MatchingJobState>();
+
+jobState.SetIdle(new MatchingJobStatus(
+    "Idle",
+    embeddingService.ModelAvailable,
+    embeddingIndexService.InventoryEmbeddingsExist(),
+    embeddingIndexService.ModelEmbeddingsExist(),
+    null, null, null, null,
+    $"Ready. Excel: {settings.ExcelFilePath}"));
+
+logger.LogInformation(
+    "Spare Part Matching API started. Inventory sheet: {Inventory}, Vendor sheet: {Vendor}",
+    settings.InventorySheetName,
+    settings.VendorPartsSheetName);
 
 app.Run();

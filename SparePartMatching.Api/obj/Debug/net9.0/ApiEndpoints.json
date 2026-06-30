@@ -16,77 +16,9 @@
     ]
   },
   {
-    "ContainingType": "SparePartMatching.Api.Controllers.EmbeddingsController",
-    "Method": "BuildEmbeddings",
-    "RelativePath": "api/Embeddings/build",
-    "HttpMethod": "POST",
-    "IsController": true,
-    "Order": 0,
-    "Parameters": [
-      {
-        "Name": "request",
-        "Type": "SparePartMatching.Api.Models.BuildEmbeddingsRequest",
-        "IsRequired": false
-      }
-    ],
-    "ReturnTypes": []
-  },
-  {
-    "ContainingType": "SparePartMatching.Api.Controllers.EmbeddingsController",
-    "Method": "SearchInventory",
-    "RelativePath": "api/Embeddings/search/inventory",
-    "HttpMethod": "POST",
-    "IsController": true,
-    "Order": 0,
-    "Parameters": [
-      {
-        "Name": "query",
-        "Type": "System.String",
-        "IsRequired": true
-      },
-      {
-        "Name": "topK",
-        "Type": "System.Nullable\u00601[[System.Int32, System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-        "IsRequired": false
-      }
-    ],
-    "ReturnTypes": []
-  },
-  {
-    "ContainingType": "SparePartMatching.Api.Controllers.EmbeddingsController",
-    "Method": "SearchModelNames",
-    "RelativePath": "api/Embeddings/search/model",
-    "HttpMethod": "POST",
-    "IsController": true,
-    "Order": 0,
-    "Parameters": [
-      {
-        "Name": "query",
-        "Type": "System.String",
-        "IsRequired": true
-      },
-      {
-        "Name": "topK",
-        "Type": "System.Nullable\u00601[[System.Int32, System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-        "IsRequired": false
-      }
-    ],
-    "ReturnTypes": []
-  },
-  {
-    "ContainingType": "SparePartMatching.Api.Controllers.EmbeddingsController",
-    "Method": "GetStatus",
-    "RelativePath": "api/Embeddings/status",
-    "HttpMethod": "GET",
-    "IsController": true,
-    "Order": 0,
-    "Parameters": [],
-    "ReturnTypes": []
-  },
-  {
     "ContainingType": "SparePartMatching.Api.Controllers.MatchingController",
     "Method": "MatchBatch",
-    "RelativePath": "api/Matching/batch",
+    "RelativePath": "api/matching/batch",
     "HttpMethod": "POST",
     "IsController": true,
     "Order": 0,
@@ -106,8 +38,24 @@
   },
   {
     "ContainingType": "SparePartMatching.Api.Controllers.MatchingController",
+    "Method": "RebuildIndex",
+    "RelativePath": "api/matching/rebuild-index",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "SparePartMatching.Api.Models.RebuildIndexRequest",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "SparePartMatching.Api.Controllers.MatchingController",
     "Method": "RunFullMatching",
-    "RelativePath": "api/Matching/run",
+    "RelativePath": "api/matching/run",
     "HttpMethod": "POST",
     "IsController": true,
     "Order": 0,
@@ -123,14 +71,14 @@
   {
     "ContainingType": "SparePartMatching.Api.Controllers.MatchingController",
     "Method": "GetSettings",
-    "RelativePath": "api/Matching/settings",
+    "RelativePath": "api/matching/settings",
     "HttpMethod": "GET",
     "IsController": true,
     "Order": 0,
     "Parameters": [],
     "ReturnTypes": [
       {
-        "Type": "SparePartMatching.Api.Configuration.MatchingSettings",
+        "Type": "SparePartMatching.Core.Configuration.MatchingSettings",
         "MediaTypes": [
           "text/plain",
           "application/json",
@@ -143,7 +91,7 @@
   {
     "ContainingType": "SparePartMatching.Api.Controllers.MatchingController",
     "Method": "MatchSingle",
-    "RelativePath": "api/Matching/single",
+    "RelativePath": "api/matching/single",
     "HttpMethod": "POST",
     "IsController": true,
     "Order": 0,
@@ -157,11 +105,62 @@
         "Name": "excelFilePath",
         "Type": "System.String",
         "IsRequired": false
+      },
+      {
+        "Name": "inventorySheetName",
+        "Type": "System.String",
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [
       {
-        "Type": "SparePartMatching.Api.Models.SpareMatchResult",
+        "Type": "SparePartMatching.Core.Models.MatchResult",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "SparePartMatching.Api.Controllers.MatchingController",
+    "Method": "GetStatus",
+    "RelativePath": "api/matching/status",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "SparePartMatching.Core.Models.MatchingJobStatus",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "SparePartMatching.Api.Controllers.ExactSpareMatchingController",
+    "Method": "MatchExact",
+    "RelativePath": "api/spare-part-matching/exact-match",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "System.Collections.Generic.List\u00601[[SparePartMatching.Api.Models.ExactSpareJsonRequest, SparePartMatching.Api, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "SparePartMatching.Api.Models.ExactSpareJsonMatchingResponse",
         "MediaTypes": [
           "text/plain",
           "application/json",

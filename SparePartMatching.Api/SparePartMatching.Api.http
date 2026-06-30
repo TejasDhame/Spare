@@ -1,33 +1,58 @@
-@SparePartMatching.Api_HostAddress = https://localhost:7001
+@SparePartMatching.Api_HostAddress = https://localhost:7xxx
 
-### Get matching settings
-GET {{SparePartMatching.Api_HostAddress}}/api/matching/settings
+### Status
+GET {{SparePartMatching.Api_HostAddress}}/api/matching/status
 
-### Match single spare part
-POST {{SparePartMatching.Api_HostAddress}}/api/matching/single
-Content-Type: application/json
-
-{
-  "spareArticle": "ABC-12345",
-  "sparePartName": "Ball Bearing",
-  "sparePartDetails": "25mm dia deep groove"
-}
-
-### Run full matching
+### Run full matching (Lilly Korber format)
 POST {{SparePartMatching.Api_HostAddress}}/api/matching/run
 Content-Type: application/json
 
 {
-  "saveResultsToExcel": true
+  "saveResultsToExcel": true,
+  "outputFormat": "korber"
 }
 
-### Embedding status
-GET {{SparePartMatching.Api_HostAddress}}/api/embeddings/status
-
-### Build embeddings
-POST {{SparePartMatching.Api_HostAddress}}/api/embeddings/build
+### Rebuild embedding index
+POST {{SparePartMatching.Api_HostAddress}}/api/matching/rebuild-index
 Content-Type: application/json
 
 {
-  "forceRebuild": false
+  "forceRebuild": true
 }
+
+### Match single spare
+POST {{SparePartMatching.Api_HostAddress}}/api/matching/single
+Content-Type: application/json
+
+{
+  "spareArticle": "1021965",
+  "spareDesc": "PLASTIC INSERT FOR ATN12.7",
+  "sparePartName": "PLASTIC",
+  "sparePartDetails": "INSERT FOR ATN12.7"
+}
+
+### Exact match from JSON only
+POST {{SparePartMatching.Api_HostAddress}}/api/spare-part-matching/exact-match
+Content-Type: application/json
+
+{
+  "inventory": [
+    {
+      "itemNbr": "INV-1001",
+      "itemLongDesc": "PLASTIC INSERT FOR ATN12.7",
+      "mfgName": "Lilly",
+      "modelName": "1021965 ATN12.7"
+    }
+  ],
+  "spares": [
+    {
+      "spareArticle": "1021965",
+      "spareDesc": "PLASTIC INSERT FOR ATN12.7",
+      "sparePartName": "PLASTIC",
+      "sparePartDetails": "INSERT FOR ATN12.7"
+    }
+  ]
+}
+
+### Settings
+GET {{SparePartMatching.Api_HostAddress}}/api/matching/settings

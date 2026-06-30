@@ -1,14 +1,25 @@
-# Spare Part Matching API (.NET)
+# Spare Part Matching System (.NET)
 
-ASP.NET Core Web API port of the Python spare part matching system. It uses exact matching (article + model + description at 100%) and comprehensive technical scoring with a **≥75%** confidence threshold.
+ASP.NET Core Web API port of the Python spare part matching system, structured as a layered .NET solution with Lilly Excel format support (`Korber_Partdata` → `Korber_Results`).
+
+## Solution Structure
+
+```
+SparePartMatching.sln
+├── SparePartMatching.Api            # REST API (controllers, DI bootstrap)
+├── SparePartMatching.Application    # Matching, scoring, text processing
+├── SparePartMatching.Core           # Domain models, interfaces, settings
+├── SparePartMatching.Infrastructure # Excel, ONNX embeddings, vector search
+└── SparePartMatching.Console        # CLI runner for batch matching
+```
 
 ## Requirements
 
-- [.NET 9 SDK](https://dotnet.microsoft.com/download)
-- `Book1.xlsx` with sheets:
-  - **Inventory** — `Itemdesc`, `Itemnum`, `Manufacturer`, `Vendor`, `model_name`, `mfg_name`, `item_nbr`, `item_long_desc`
-  - **Vendor_Parts** — `Spare Article`, `Spare Part Name`, `Spare Part Details`
-- (Optional, for embeddings) ONNX BGE model files in `models/bge-small-en-v1.5/`
+- [.NET 9 SDK](https://dotnet.microsoft.com/download) (net10.0 when available)
+- Lilly Excel workbook with sheets:
+  - **Inventory_Data** — `item_nbr`, `item_long_desc`, `mfg_name`, `model_name`, `vendor_name`
+  - **Korber_Partdata** — `Spare Article`, `Spare Desc`, `Spare Part Name`, `Spare Part Details`
+- (Optional) ONNX BGE model in `models/bge-small-en-v1.5/`
 
 ## Quick Start
 
@@ -17,104 +28,103 @@ cd SparePartMatching.Api
 dotnet run
 ```
 
-Open Swagger UI: `https://localhost:7xxx/swagger`
+Swagger UI: `https://localhost:7xxx/swagger`
 
-Place `Book1.xlsx` in the API project directory (or set `Matching:ExcelFilePath` in `appsettings.json`).
+Default Excel path is configured in `appsettings.json` to the Lilly sample file.
 
 ## API Endpoints
 
-### Matching (no embeddings required)
-
 | Method | Endpoint | Description |
 |--------|----------|-------------|
+| `POST` | `/api/matching/run` | Full matching run + Excel export |
+| `POST` | `/api/matching/rebuild-index` | Rebuild embedding vector indexes |
+| `GET` | `/api/matching/status` | Job status, model/index readiness |
 | `POST` | `/api/matching/single` | Match one spare part |
 | `POST` | `/api/matching/batch` | Match multiple spare parts |
-| `POST` | `/api/matching/run` | Full run (like Python `__main__`) — saves Excel output |
-| `GET` | `/api/matching/settings` | Current thresholds and paths |
+| `POST` | `/api/spare-part-matching/exact-match` | Exact matching from JSON inventory + spare data |
+| `GET` | `/api/matching/settings` | Current configuration |
 
-### Embeddings (optional — vector search)
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/api/embeddings/status` | Check model and index files |
-| `POST` | `/api/embeddings/build` | Build inventory + model name indexes |
-| `POST` | `/api/embeddings/search/inventory` | Semantic search inventory |
-| `POST` | `/api/embeddings/search/model` | Semantic search model names |
-
-## Example Requests
-
-**Match a single spare part:**
-
-```json
-POST /api/matching/single
-{
-  "spareArticle": "ABC-12345",
-  "sparePartName": "Ball Bearing",
-  "sparePartDetails": "25mm dia deep groove"
-}
-```
-
-**Run full matching (equivalent to Python script):**
+### Run full matching (Lilly format)
 
 ```json
 POST /api/matching/run
 {
-  "saveResultsToExcel": true
+  "saveResultsToExcel": true,
+  "outputFormat": "korber"
 }
 ```
 
-Outputs:
-- `spare_matches_exact_comprehensive.xlsx`
-- `matches_only.xlsx`
-- `no_matches.xlsx`
+**Outputs:**
+- `spare_matches_exact_comprehensive.xlsx` — all results with full scores
+- `matches_only.xlsx` — matched rows only
+- `no_matches.xlsx` — unmatched rows
+- `Korber_Results.xlsx` — Lilly Korber summary format
+
+### Exact matching from JSON only
+
+```json
+POST /api/spare-part-matching/exact-match
+{
+  "inventory": [
+    {
+      "itemNbr": "INV-1001",
+      "itemLongDesc": "PLASTIC INSERT FOR ATN12.7",
+      "mfgName": "Lilly",
+      "modelName": "1021965 ATN12.7"
+    }
+  ],
+  "spares": [
+    {
+      "spareArticle": "1021965",
+      "spareDesc": "PLASTIC INSERT FOR ATN12.7",
+      "sparePartName": "PLASTIC",
+      "sparePartDetails": "INSERT FOR ATN12.7"
+    }
+  ]
+}
+```
+
+This endpoint does not load or upload Excel files. It only uses the JSON data in the request body and returns `results` plus `summary`.
+
+### CLI batch run
+
+```bash
+dotnet run --project SparePartMatching.Console -- "path/to/workbook.xlsx"
+```
 
 ## Matching Logic
 
-1. **EXACT** — article number + name + description all score ≥100% → `MATCH`
-2. **COMPREHENSIVE** — tokens, RapidFuzz (FuzzySharp), dimensions, specs, codes → `MATCH` if ≥75%
-3. Otherwise → `NO_MATCH`
+1. **Candidate lookup** — article/model number index over 130K+ inventory rows
+2. **EXACT** — article found in model (`EXACT_ARTICLE_FOUND_IN_MODEL`) or number + name + description at 100%
+3. **COMPREHENSIVE** — weighted scoring (tokens 20%, details 20%, dimensions 25%, specs 15%, codes 10%, name 10%)
+4. **MATCH** if final score ≥ 75%, else **NO_MATCH**
 
-## Embedding Model Setup (Optional)
+## Performance
 
-Matching works without embeddings. To enable vector index build/search:
+Validated against Lilly sample:
+- **134,309** inventory rows
+- **208** Korber spare parts
+- **~4 minutes** end-to-end
 
-1. Export or download `BAAI/bge-small-en-v1.5` as ONNX
-2. Place files in `SparePartMatching.Api/models/bge-small-en-v1.5/`:
-   - `model.onnx`
-   - `vocab.json`
-   - `merges.txt`
+## Embedding Setup (Optional)
 
-Example using Python (one-time):
+Matching works without embeddings. For vector index build:
 
-```bash
-pip install optimum onnxruntime huggingface_hub
-optimum-cli export onnx --model BAAI/bge-small-en-v1.5 models/bge-small-en-v1.5
-huggingface-cli download BAAI/bge-small-en-v1.5 vocab.json merges.txt --local-dir models/bge-small-en-v1.5
-```
-
-Copy the ONNX model and tokenizer files into the API `models/bge-small-en-v1.5` folder.
-
-## Python → .NET Mapping
-
-| Python | .NET |
-|--------|------|
-| `faiss` IndexFlatIP | `VectorIndex` (in-memory cosine/IP search) |
-| `fastembed` | `EmbeddingService` (ONNX Runtime) |
-| `rapidfuzz` | `FuzzySharp` |
-| `pandas` + Excel | `ClosedXML` |
-| `pickle` persistence | JSON + binary vector files |
+1. Export `BAAI/bge-small-en-v1.5` to ONNX
+2. Place in `SparePartMatching.Api/models/bge-small-en-v1.5/`:
+   - `model.onnx`, `vocab.json`, `merges.txt`
+3. Call `POST /api/matching/rebuild-index`
 
 ## Configuration
 
-Edit `appsettings.json` → `Matching` section:
+`appsettings.json` → `Matching`:
 
 ```json
 {
-  "Matching": {
-    "ExcelFilePath": "Book1.xlsx",
-    "HighConfidenceThreshold": 75,
-    "ExactNameMatchThreshold": 100,
-    "IndexFolder": "embeddings_new"
-  }
+  "ExcelFilePath": "Exel/Lilly Spare Reconcilation Results_4June.xlsx",
+  "InventorySheetName": "Inventory_Data",
+  "VendorPartsSheetName": "Korber_Partdata",
+  "OutputFormat": "korber",
+  "HighConfidenceThreshold": 75
 }
 ```
